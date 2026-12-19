@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محرر محتوى الموقع</title>
+<link rel="stylesheet" href="./site.css">
+<style>
+#editor{max-width:850px;margin:auto;padding:20px}
+#editor label{display:block;margin-top:12px}
+#editor input,#editor textarea,#editor select{display:block;width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+#editor button{margin:5px;cursor:pointer}
+#editor textarea{min-height:120px}
+#editor .actions{display:flex;flex-wrap:wrap;gap:4px}
+</style>
+</head>
+<body>
+<main id="editor">
+<h1>محرر محتوى الموقع</h1>
+<p>افتح ملف data.json لتعديل المحتوى، ثم نزّل النسخة الجديدة وارفعها إلى المستودع.</p>
+<label>فتح ملف البيانات<input id="file" type="file" accept=".json,application/json"></label>
+<div class="actions"><button class="b" id="save">تنزيل data.json</button><button class="b s" id="reset">تحميل بيانات الموقع</button></div>
+<p id="status" role="status"></p>
+<label>القسم<select id="section"><option value="profile">النبذة</option><option value="posts">الكتابات</option><option value="works">الأعمال</option><option value="giscus">إعداد التعليقات</option></select></label>
+<div id="items"><label>العنصر<select id="item"></select></label><div class="actions"><button class="b s" id="add">إضافة</button><button class="b s" id="remove">حذف العنصر المحدد</button></div></div>
+<form id="fields"></form>
+<div class="actions"><button class="b" id="apply">تطبيق التعديل</button></div>
+</main>
+<script src="./editor.js"></script>
+</body>
+</html>

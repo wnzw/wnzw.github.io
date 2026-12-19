@@ -102,6 +102,20 @@ function render() {
     if (p.phone) box.append(link("اتصال · " + p.phone, "tel:" + p.phone, "cb"));
     if (p.wa) box.append(link("واتساب", "https://wa.me/" + p.wa, "cb"));
     if (p.x) box.append(link("X · @" + p.x, "https://x.com/" + p.x, "cb"));
+    if (p.email) {
+      const form = el("form", "sec");
+      form.append(el("h2", "", "أرسل رسالة"));
+      const subject = el("input"); subject.placeholder = "موضوع الرسالة"; subject.required = true;
+      const message = el("textarea"); message.placeholder = "نص الرسالة"; message.required = true;
+      const submit = el("button", "b", "فتح تطبيق البريد"); submit.type = "submit";
+      form.append(subject, message, submit);
+      form.onsubmit = event => {
+        event.preventDefault();
+        const url = "mailto:" + encodeURIComponent(p.email).replace("%40","@") + "?subject=" + encodeURIComponent(subject.value) + "&body=" + encodeURIComponent(message.value);
+        window.location.href = url;
+      };
+      box.append(form);
+    }
     view.append(box);
   } else {
     const post = route.startsWith("post-");
@@ -114,6 +128,7 @@ function render() {
     const art = el("div", "art"); markdown(item.body || item.desc, art); view.append(art);
     if (item.url) view.append(link("فتح المشروع ↗", item.url, "b"));
     if (item.rw) view.append(link("عرض العمل المرتبط", "#work-" + item.rw, "b"));
+    if (post) comments(item.id);
   }
 }
 document.querySelector("#theme").onclick = () => {
@@ -134,3 +149,22 @@ fetch("./data.json").then(r => {
   render();
 }).catch(() => { view.textContent = "تعذّر تحميل محتوى الموقع."; });
 
+
+function comments(id) {
+  const g = data.giscus;
+  if (!g || !g.repo || !g.repoId || !g.categoryId || !g.category) return;
+  const area = el("section", "sec");
+  area.append(el("h2", "", "التعليقات"));
+  const script = document.createElement("script");
+  script.src = "https://giscus.app/client.js";
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  const attrs = {
+    repo:g.repo, "repo-id":g.repoId, category:g.category, "category-id":g.categoryId,
+    mapping:"specific", term:"post-" + id, strict:"1", "reactions-enabled":"1",
+    "emit-metadata":"0", "input-position":"bottom", theme:"preferred_color_scheme", lang:"ar"
+  };
+  Object.entries(attrs).forEach(([k,v]) => script.setAttribute("data-" + k,v));
+  view.append(area);
+  area.append(script);
+}
