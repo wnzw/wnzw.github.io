@@ -101,24 +101,28 @@
     },
     profile: function (d) {
       return enqueue(async function () {
-        var path = "/repos/" + cfg.repo + "/contents/index.html?ref=" + encodeURIComponent(cfg.branch);
-        var file = await gh("GET", path);
-        var bytes = Uint8Array.from(atob((file.content || "").replace(/\s/g, "")), function (c) { return c.charCodeAt(0); });
-        var html = new TextDecoder("utf-8").decode(bytes);
-        var json = JSON.stringify(d).replace(/</g, "\\u003c");
-        var tag = '<script type="application/json" id="site-config">' + json + '</script>';
-        var pattern = /<script\b[^>]*id="site-config"[^>]*>[\s\S]*?<\/script>/i;
-        if (pattern.test(html)) {
-          html = html.replace(pattern, tag);
-        } else {
-          html = html.replace(/<title>[\s\S]*?<\/title>/i, function (m) { return m + "\n" + tag; });
+        async function updatePage(page) {
+          var path = "/repos/" + cfg.repo + "/contents/" + page + "?ref=" + encodeURIComponent(cfg.branch);
+          var file = await gh("GET", path);
+          var bytes = Uint8Array.from(atob((file.content || "").replace(/\s/g, "")), function (c) { return c.charCodeAt(0); });
+          var html = new TextDecoder("utf-8").decode(bytes);
+          var json = JSON.stringify(d).replace(/</g, "\\u003c");
+          var tag = '<script type="application/json" id="site-config">' + json + '</script>';
+          var pattern = /<script\b[^>]*id="site-config"[^>]*>[\s\S]*?<\/script>/i;
+          if (pattern.test(html)) html = html.replace(pattern, tag);
+          else html = html.replace(/<title>[\s\S]*?<\/title>/i, function (m) { return m + "\n" + tag; });
+          var title = String(d.title || "موقعي").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          html = html.replace(/(<title>)[\s\S]*?(<\/title>)/i, function (_, a, b) { return a + title + b; });
+          html = html.replace(/(<a\b[^>]*\bid="st"[^>]*>)[\s\S]*?(<\/a>)/i, function (_, a, b) { return a + title + b; });
+          await gh("PUT", "/repos/" + cfg.repo + "/contents/" + page, {
+            message: "تحديث إعدادات الموقع",
+            content: utf8b64(html),
+            sha: file.sha,
+            branch: cfg.branch
+          });
         }
-        await gh("PUT", "/repos/" + cfg.repo + "/contents/index.html", {
-          message: "تحديث إعدادات الموقع",
-          content: utf8b64(html),
-          sha: file.sha,
-          branch: cfg.branch
-        });
+        await updatePage("index.html");
+        await updatePage("404.html");
         S.S.profile = d;
         S.emit("profile");
         window.__INDEX_PROFILE = d;
