@@ -40,6 +40,8 @@ function contact(){var v=$("#v");v.className="one";v.innerHTML="";v.appendChild(
  if(/^\+?[0-9]{6,15}$/.test(PR.phone||""))add("📞","اتصال",PR.phone,"tel:"+PR.phone);
  if(/^[0-9]{6,15}$/.test(PR.wa||""))add("💬","واتساب","+"+PR.wa,"https://wa.me/"+PR.wa);
  if(/^[A-Za-z0-9_]{1,15}$/.test(PR.x||""))add("𝕏","X","@"+PR.x,"https://x.com/"+PR.x);
+ var socials=[["instagram","Instagram","📸",/^https:\/\/(www\.)?instagram\.com\//i],["linkedin","LinkedIn","💼",/^https:\/\/(www\.)?linkedin\.com\//i],["github","GitHub","🐙",/^https:\/\/(www\.)?github\.com\//i],["tiktok","TikTok","🎵",/^https:\/\/(www\.)?tiktok\.com\//i],["youtube","YouTube","▶️",/^https:\/\/(www\.)?youtube\.com\//i],["snapchat","Snapchat","👻",/^https:\/\/(www\.)?snapchat\.com\//i],["telegram","Telegram","✈️",/^https:\/\/(www\.)?t\.me\//i],["discord","Discord","🎮",/^https:\/\/(www\.)?discord\.(gg|com)\//i],["facebook","Facebook","📘",/^https:\/\/(www\.)?facebook\.com\//i],["threads","Threads","🧵",/^https:\/\/(www\.)?threads\.net\//i]];
+ socials.forEach(function(s){var u=(PR[s[0]]||"").trim();if(s[3].test(u))add(s[2],s[1],u,u)});
  if(PR.city)v.appendChild(mk("p","mut","📍 "+PR.city));if(!n)v.appendChild(mk("p","mut","لم تُضف وسائل تواصل بعد."));}
 function post(p){var v=$("#v");v.className="one";v.innerHTML="";var a=mk("a","bk","→ كل الكتابات");a.href="#blog";v.appendChild(a);
  if(tg(p).length)v.appendChild(mk("div","ct",tg(p).join(" · ")));v.appendChild(mk("h1","pt",(p.draft?"[مسودة] ":"")+p.title));v.appendChild(mk("div","mut",dt(p.t)+" · "+(p.rt||1)+" د قراءة"+(p.locked?" · 🔒 مشفّرة":"")));
