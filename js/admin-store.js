@@ -51,7 +51,13 @@
     var ent = dir.filter(function (x) { return x.name == "site.json"; })[0];
     if (!ent) return { data: EMPTY(), sha: null };
     var txt = await gh("GET", "/repos/" + cfg.repo + "/contents/data/site.json" + ref, null, true);
-    return { data: Object.assign(EMPTY(), JSON.parse(txt)), sha: ent.sha };
+    var data = Object.assign(EMPTY(), JSON.parse(txt));
+    var indexFile = await gh("GET", "/repos/" + cfg.repo + "/contents/index.html" + ref);
+    var indexBytes = Uint8Array.from(atob((indexFile.content || "").replace(/\\s/g, "")), function (c) { return c.charCodeAt(0); });
+    var indexHtml = new TextDecoder("utf-8").decode(indexBytes);
+    var configMatch = /<script\\b[^>]*id="site-config"[^>]*>([\\s\\S]*?)<\\/script>/i.exec(indexHtml);
+    if (configMatch) data.profile = JSON.parse(configMatch[1] || "{}");
+    return { data: data, sha: ent.sha };
   }
 
   /** كل الكتابات تمر في طابور واحد، لأن GitHub يرفض commits متزامنة على نفس الفرع */
@@ -101,7 +107,7 @@
         var html = new TextDecoder("utf-8").decode(bytes);
         var json = JSON.stringify(d).replace(/</g, "\\u003c");
         var tag = '<script type="application/json" id="site-config">' + json + '</script>';
-        var pattern = new RegExp('<script\\b[^>]*id=["\\']site-config["\\'][^>]*>[\\s\\S]*?<\\/script>', 'i');
+        var pattern = /<script\\b[^>]*id="site-config"[^>]*>[\\s\\S]*?<\\/script>/i;
         if (pattern.test(html)) {
           html = html.replace(pattern, tag);
         } else {
