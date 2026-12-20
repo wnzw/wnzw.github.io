@@ -1,7 +1,7 @@
 /* الصفحات الرئيسية ومن أنا وتواصل معي تعتمد على index.html فقط.
    بقية الصفحات (المدونة والأعمال ولوحة الإدارة) تحتفظ ببياناتها في data/site.json. */
 (function () {
-  var path = location.pathname.replace(/\\/$/, "") || "/";
+  var path = location.pathname.replace(/\/$/, "") || "/";
   var standalone = path === "/" || path === "/index.html" || path === "/about" || path === "/contact";
 
   function readIndexProfile() {
