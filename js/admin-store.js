@@ -53,9 +53,9 @@
     var txt = await gh("GET", "/repos/" + cfg.repo + "/contents/data/site.json" + ref, null, true);
     var data = Object.assign(EMPTY(), JSON.parse(txt));
     var indexFile = await gh("GET", "/repos/" + cfg.repo + "/contents/index.html" + ref);
-    var indexBytes = Uint8Array.from(atob((indexFile.content || "").replace(/\\s/g, "")), function (c) { return c.charCodeAt(0); });
+    var indexBytes = Uint8Array.from(atob((indexFile.content || "").replace(/\s/g, "")), function (c) { return c.charCodeAt(0); });
     var indexHtml = new TextDecoder("utf-8").decode(indexBytes);
-    var configMatch = /<script\\b[^>]*id="site-config"[^>]*>([\\s\\S]*?)<\\/script>/i.exec(indexHtml);
+    var configMatch = /<script\b[^>]*id="site-config"[^>]*>([\s\S]*?)<\/script>/i.exec(indexHtml);
     if (configMatch) data.profile = JSON.parse(configMatch[1] || "{}");
     return { data: data, sha: ent.sha };
   }
@@ -107,11 +107,11 @@
         var html = new TextDecoder("utf-8").decode(bytes);
         var json = JSON.stringify(d).replace(/</g, "\\u003c");
         var tag = '<script type="application/json" id="site-config">' + json + '</script>';
-        var pattern = /<script\\b[^>]*id="site-config"[^>]*>[\\s\\S]*?<\\/script>/i;
+        var pattern = /<script\b[^>]*id="site-config"[^>]*>[\s\S]*?<\/script>/i;
         if (pattern.test(html)) {
           html = html.replace(pattern, tag);
         } else {
-          html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, function (m) { return m + "\\n" + tag; });
+          html = html.replace(/<title>[\s\S]*?<\/title>/i, function (m) { return m + "\n" + tag; });
         }
         await gh("PUT", "/repos/" + cfg.repo + "/contents/index.html", {
           message: "تحديث إعدادات الموقع",
