@@ -64,6 +64,23 @@ async function packed(r){var t=await (await fetch(r.url)).text();return new Blob
 async function openFile(r){var bl=r.packed?await packed(r).catch(function(){return null}):await unlock("🔒 كلمة سر الملف «"+r.name+"»",async function(pw){var t=await (await fetch(r.url)).text();return new Blob([await dec(t,r.salt,r.iv,pw)],{type:r.mime||"application/octet-stream"})});if(!bl)return;
  if(isImg(r.name)){var b=$("#rb");b.innerHTML="";var im=mk("img");im.style.maxWidth="100%";im.src=URL.createObjectURL(bl);b.appendChild(im);$("#rd").style.display="flex";return}
  try{var d=await claude.use("downloads");if(!d)throw 0;await d.save({filename:r.name,data:bl})}catch(e){$("#rb").textContent="تعذّر حفظ الملف هنا (قد يكون نوعه غير مدعوم).";$("#rd").style.display="flex"}}
+
+/* قائمة التنقل للجوال */
+(function(){
+ var hd=document.querySelector(".hd"),toggle=document.querySelector("#menuToggle"),nav=document.querySelector("#mainNav");
+ if(!hd||!toggle||!nav)return;
+ function closeMenu(){hd.classList.remove("menu-open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","فتح القائمة")}
+ toggle.addEventListener("click",function(){
+  var open=!hd.classList.contains("menu-open");
+  hd.classList.toggle("menu-open",open);
+  toggle.setAttribute("aria-expanded",String(open));
+  toggle.setAttribute("aria-label",open?"إغلاق القائمة":"فتح القائمة");
+ });
+ nav.addEventListener("click",function(ev){if(ev.target.closest("a"))closeMenu()});
+ document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeMenu()});
+ document.addEventListener("click",function(ev){if(!hd.contains(ev.target))closeMenu()});
+})();
+
 /* التوجيه */
 function route(keep){if(keep&&document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&$("#v").contains(document.activeElement))return;var h=location.hash.slice(1),A=$("#adm"),adm=h=="panel"&&ready&&mode=="owner"&&!!A;if(A)A.style.display=adm?"block":"none";if(adm){gate();return}if(h=="panel")h="";$("#sq").hidden=h!="blog";
  var m=/^post-(\w+)$/.exec(h),mw=/^work-(\w+)$/.exec(h);document.querySelectorAll("[data-n]").forEach(function(a){a.classList.toggle("on",a.dataset.n==(m?"blog":mw?"works":h==""?"h":h))});
