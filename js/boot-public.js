@@ -1,9 +1,10 @@
 /* مصدر إعدادات الموقع الوحيد هو site-config داخل index.html.
    صفحات المدونة والأعمال تظل معتمدة على بياناتها في data/site.json. */
 window.__ready = window.__S.load("data/site.json?v=" + Date.now()).then(async function () {
-  var route = location.pathname.replace(/\\/$/, "") || "/";
-  var isExcluded = route === "/blog" || route === "/works" ||
-    /^\\/(post-[\\w-]+|work-[\\w-]+)$/.test(route);
+  var route = location.pathname;
+  if (route.length > 1 && route.charAt(route.length - 1) === "/") route = route.slice(0, -1);
+  var isPostOrWorkDetail = route.indexOf("/post-") === 0 || route.indexOf("/work-") === 0;
+  var isExcluded = route === "/blog" || route === "/works" || isPostOrWorkDetail;
   if (isExcluded) return;
 
   try {
