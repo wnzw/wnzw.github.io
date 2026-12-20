@@ -94,7 +94,29 @@
       return commit(function (x) { x[n] = (x[n] || []).filter(function (z) { return z.id != id; }); return x; }, [n], "حذف " + n + "/" + id);
     },
     profile: function (d) {
-      return commit(function (x) { x.profile = d; return x; }, ["profile"], "تحديث بيانات الموقع");
+      return enqueue(async function () {
+        var path = "/repos/" + cfg.repo + "/contents/index.html?ref=" + encodeURIComponent(cfg.branch);
+        var file = await gh("GET", path);
+        var bytes = Uint8Array.from(atob((file.content || "").replace(/\s/g, "")), function (c) { return c.charCodeAt(0); });
+        var html = new TextDecoder("utf-8").decode(bytes);
+        var json = JSON.stringify(d).replace(/</g, "\\u003c");
+        var tag = '<script type="application/json" id="site-config">' + json + '</script>';
+        var pattern = new RegExp('<script\\b[^>]*id=["\\']site-config["\\'][^>]*>[\\s\\S]*?<\\/script>', 'i');
+        if (pattern.test(html)) {
+          html = html.replace(pattern, tag);
+        } else {
+          html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, function (m) { return m + "\\n" + tag; });
+        }
+        await gh("PUT", "/repos/" + cfg.repo + "/contents/index.html", {
+          message: "تحديث إعدادات الموقع",
+          content: utf8b64(html),
+          sha: file.sha,
+          branch: cfg.branch
+        });
+        S.S.profile = d;
+        S.emit("profile");
+        window.__INDEX_PROFILE = d;
+      });
     },
     bulk: function (o) {
       return commit(function (x) {
