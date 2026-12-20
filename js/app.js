@@ -112,7 +112,7 @@ function ap(p){$("#st").textContent=p.title||"موقعي";$("#ab").textContent="
 function say(m){var e=$("#ast");if(e)e.textContent=m}
 function cf(x,fn){if(x.dataset.s)fn();else{x.dataset.s=1;x.textContent="تأكيد؟";setTimeout(function(){x.dataset.s="";x.textContent="🗑"},3000)}}
 function admr(){}function admx(){}function gate(){}
-function upd(){admr();if(location.hash!="#panel"||mode!="owner")route(1)}
+function upd(){admr();if(currentRoute()!=="panel"||mode!=="owner")route(1)}
 $("#th").onclick=function(){var R=document.documentElement,d=(R.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))=="dark";R.dataset.theme=d?"light":"dark";try{localStorage.setItem("th",R.dataset.theme)}catch(e){}};
 try{var t0=localStorage.getItem("th");if(t0)document.documentElement.dataset.theme=t0}catch(e){}
 addEventListener("popstate",function(){route()});addEventListener("hashchange",function(){route()});addEventListener("scroll",prog);
@@ -122,7 +122,7 @@ document.addEventListener("click",function(ev){
  if(/^\/(?:post-[\w-]+|work-[\w-]+|about|works|blog|contact|files)?$/.test(u.pathname)){ev.preventDefault();history.pushState({},"",u.pathname);route()}
 });
 $("#rx").onclick=function(){$("#rd").style.display="none"};
-$("#sq").oninput=function(){q=this.value.trim().toLowerCase();if(location.hash!="#blog")location.hash="#blog";else route(1)};
+$("#sq").oninput=function(){q=this.value.trim().toLowerCase();if(currentRoute()!=="blog"){history.pushState({},"","/blog");route()}else route(1)};
 route();
 (async function(){try{await window.__ready}catch(e){}
  try{if(window.claude){assets=await claude.use("assets");db=await claude.use("db")}}catch(e){}
