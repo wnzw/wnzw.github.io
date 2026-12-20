@@ -34,7 +34,7 @@ async function upl(fs,to){var lk=to?$("#wlk").checked:$("#flk").checked,pw=to?$(
   var d=Object.assign({id:id,name:f.name,size:f.size,url:url,t:Date.now()},meta);
   if(to){to.push(d);admw()}else if(mode=="owner")await db.collection("files").doc(id).set(d);else{fl.unshift(d);upd()}
   say("✅ تم رفع "+f.name+(lk?" (مشفّر 🔒)":""))}catch(e){say("⚠️ تعذّر رفع "+f.name+(e&&e.message?" — "+e.message:""))}}}
-async function saveSite(){try{var d=db;var o={photo:$("#f_photo").value,cvf:$("#f_cvf").value,hbtn:$("#f_hbtn").value,title:$("#f_title").value.trim()};["tag","job","city","email","phone","wa","x","about","cv"].forEach(function(k){o[k]=$("#f_"+k).value.trim()});await d.doc("site/profile").set(o);say("✅ تم الحفظ")}catch(e){say("⚠️ تعذّر الحفظ (للمالك فقط)")}}
+async function saveSite(){try{var d=db;var o={photo:$("#f_photo").value,cvf:$("#f_cvf").value,hbtn:$("#f_hbtn").value,title:$("#f_title").value.trim()};["tag","job","city","email","phone","wa","x","instagram","linkedin","github","tiktok","youtube","snapchat","telegram","discord","facebook","threads","about","cv"].forEach(function(k){o[k]=$("#f_"+k).value.trim()});await d.doc("site/profile").set(o);say("✅ تم الحفظ")}catch(e){say("⚠️ تعذّر الحفظ (للمالك فقط)")}}
 function sw(id){["wr","up","si","wrk","msg"].forEach(function(k){$("#"+k).hidden=k!=id});document.querySelectorAll("[data-t]").forEach(function(b){b.classList.toggle("on",b.dataset.t==id)})}
 function gate(){var ok=mode=="owner";$("#ctl").hidden=!ok;$("#deny").hidden=ok}
 document.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){sw(b.dataset.t)}});
