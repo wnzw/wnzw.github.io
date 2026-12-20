@@ -40,6 +40,8 @@ function contact(){var v=$("#v");v.className="one";v.innerHTML="";v.appendChild(
  if(/^\+?[0-9]{6,15}$/.test(PR.phone||""))add("📞","اتصال",PR.phone,"tel:"+PR.phone);
  if(/^[0-9]{6,15}$/.test(PR.wa||""))add("💬","واتساب","+"+PR.wa,"https://wa.me/"+PR.wa);
  if(/^[A-Za-z0-9_]{1,15}$/.test(PR.x||""))add("𝕏","X","@"+PR.x,"https://x.com/"+PR.x);
+ var socials=[["instagram","Instagram","📸",/^https:\/\/(www\.)?instagram\.com\//i],["linkedin","LinkedIn","💼",/^https:\/\/(www\.)?linkedin\.com\//i],["github","GitHub","🐙",/^https:\/\/(www\.)?github\.com\//i],["tiktok","TikTok","🎵",/^https:\/\/(www\.)?tiktok\.com\//i],["youtube","YouTube","▶️",/^https:\/\/(www\.)?youtube\.com\//i],["snapchat","Snapchat","👻",/^https:\/\/(www\.)?snapchat\.com\//i],["telegram","Telegram","✈️",/^https:\/\/(www\.)?t\.me\//i],["discord","Discord","🎮",/^https:\/\/(www\.)?discord\.(gg|com)\//i],["facebook","Facebook","📘",/^https:\/\/(www\.)?facebook\.com\//i],["threads","Threads","🧵",/^https:\/\/(www\.)?threads\.net\//i]];
+ socials.forEach(function(s){var u=(PR[s[0]]||"").trim();if(s[3].test(u))add(s[2],s[1],u,u)});
  if(PR.city)v.appendChild(mk("p","mut","📍 "+PR.city));if(!n)v.appendChild(mk("p","mut","لم تُضف وسائل تواصل بعد."));}
 function post(p){var v=$("#v");v.className="one";v.innerHTML="";var a=mk("a","bk","→ كل الكتابات");a.href="#blog";v.appendChild(a);
  if(tg(p).length)v.appendChild(mk("div","ct",tg(p).join(" · ")));v.appendChild(mk("h1","pt",(p.draft?"[مسودة] ":"")+p.title));v.appendChild(mk("div","mut",dt(p.t)+" · "+(p.rt||1)+" د قراءة"+(p.locked?" · 🔒 مشفّرة":"")));
@@ -106,7 +108,7 @@ route();
  mode=db&&assets?"owner":db?"visitor":"local";var ab=$("#admb");if(ab)ab.hidden=mode!="owner";
  if(!db){loaded=1;upd()}ready=1;if(mode=="owner"&&!location.hash)location.hash="#panel";route(1);
  if(db){try{
-  db.doc("site/profile").onSnapshot(function(s){if(s.exists){PR=s.data();ap(PR);var a=$("#f_title");if(a&&document.activeElement!==a){a.value=PR.title||"";["tag","job","city","email","phone","wa","x","about","cv"].forEach(function(k){$("#f_"+k).value=PR[k]||""});admr()}}});
+  db.doc("site/profile").onSnapshot(function(s){if(s.exists){PR=s.data();ap(PR);var a=$("#f_title");if(a&&document.activeElement!==a){a.value=PR.title||"";["tag","job","city","email","phone","wa","x","instagram","linkedin","github","tiktok","youtube","snapchat","telegram","discord","facebook","threads","about","cv"].forEach(function(k){$("#f_"+k).value=PR[k]||""});admr()}}});
   db.collection("posts").onSnapshot(function(s){ps=s.docs.map(function(d){return d.data()}).sort(function(a,b){return b.t-a.t});loaded=1;upd()},function(){loaded=1;upd()});
   db.collection("files").onSnapshot(function(s){fl=s.docs.map(function(d){return d.data()}).sort(function(a,b){return b.t-a.t});upd()},function(){upd()});
   db.collection("works").onSnapshot(function(s){wk=s.docs.map(function(d){return d.data()}).sort(function(a,b){return b.t-a.t});upd()},function(){});
