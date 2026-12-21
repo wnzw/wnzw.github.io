@@ -1,3 +1,5 @@
+function setVal(sel,value){var el=$(sel);if(el)el.value=value==null?"":value}
+function setChecked(sel,value){var el=$(sel);if(el)el.checked=!!value}
 function pwOk(el){if(el.value.length<6){say("⚠️ كلمة السر لازم 6 أحرف أو أكثر");return false}return true}
 function admr(){var pl=$("#pl"),al=$("#al"),cv=$("#pcv"),cur=cv.value;pl.innerHTML=al.innerHTML="";cv.innerHTML="";cv.appendChild(Object.assign(mk("option",0,"بدون غلاف"),{value:""}));
  var ph=$("#f_photo"),pc=ph.value||PR.photo||"";ph.innerHTML="";ph.appendChild(Object.assign(mk("option",0,"بدون صورة"),{value:""}));fl.forEach(function(f){if(isImg(f.name)&&!f.locked&&okU(f.url)){cv.appendChild(Object.assign(mk("option",0,f.name),{value:f.url}));ph.appendChild(Object.assign(mk("option",0,f.name),{value:f.url}))}});cv.value=cur;ph.value=pc;
@@ -24,7 +26,7 @@ async function savePost(){var t=$("#pt").value.trim(),b=$("#pbd").value,lk=$("#p
   say("✅ تم النشر"+(lk?" (مشفّر 🔒)":""));clearEd()}catch(e){say("⚠️ تعذّر النشر (للمالك فقط)")}}
 function clearEd(){edId=null;$("#pt").value=$("#pc").value=$("#pbd").value=$("#ppw").value="";$("#pcv").value="";$("#plk").checked=false;$("#pdr").checked=$("#ppn").checked=false;$("#prw").value="";$("#pwb").hidden=true;$("#pcl").hidden=true}
 async function editPost(p){var t=p.body||"",pw="";if(p.locked){var r=await unlock("🔒 كلمة سر «"+p.title+"» للتعديل",async function(w){pw=w;return new TextDecoder().decode(await dec(p.ct,p.salt,p.iv,w))});if(r==null)return;t=r}
- edId=p.id;edT=p.t;$("#pt").value=p.title;$("#pc").value=p.cat||"";$("#pcv").value=p.cover||"";$("#pbd").value=t;$("#pdr").checked=!!p.draft;$("#prw").value=p.rw||"";$("#ppn").checked=!!p.pin;$("#plk").checked=!!p.locked;$("#pwb").hidden=!p.locked;$("#ppw").value=pw;$("#pcl").hidden=false;sw("wr");scrollTo(0,0)}
+ edId=p.id;edT=p.t;setVal("#pt",p.title);setVal("#pc",p.cat);setVal("#pcv",p.cover);setVal("#pbd",t);setChecked("#pdr",p.draft);setVal("#prw",p.rw);setChecked("#ppn",p.pin);setChecked("#plk",p.locked);var pwBox=$("#pwb"),pwInput=$("#ppw"),cancel=$("#pcl");if(pwBox)pwBox.hidden=!p.locked;if(pwInput)pwInput.value=pw;if(cancel)cancel.hidden=false;sw("wr");scrollTo(0,0)}
 async function delPost(p){try{if(mode=="owner")await db.collection("posts").doc(p.id).delete();else{ps=ps.filter(function(z){return z!==p});upd()}}catch(e){say("⚠️ تعذّر الحذف")}}
 async function delFile(f){try{if(mode=="owner"){await assets.delete(f.id);await db.collection("files").doc(f.id).delete()}else{fl=fl.filter(function(z){return z!==f});upd()}}catch(e){say("⚠️ تعذّر الحذف")}}
 async function upl(fs,to){var lk=to?$("#wlk").checked:$("#flk").checked,pw=to?$("#wpw"):$("#fpw");if(lk&&!pwOk(pw))return;
