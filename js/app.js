@@ -121,7 +121,7 @@ function route(keep){
  else if(h==="files")files();else if(h==="about")about();else if(h==="works")works();else if(h==="contact")contact();else if(h==="blog")blog();else landing();
  if(!keep)scrollTo(0,0);prog()
 }
-function prog(){var m=/^\/post-/.test(location.pathname),h=document.documentElement.scrollHeight-innerHeight;$("#pb").style.width=m&&h>0?Math.min(100,scrollY/h*100)+"%":"0"}
+function prog(){var m=/^post-/.test(currentRoute()),h=document.documentElement.scrollHeight-innerHeight;$("#pb").style.width=m&&h>0?Math.min(100,scrollY/h*100)+"%":"0"}
 function ap(p){$("#st").textContent=p.title||"موقعي";$("#ab").textContent="© "+new Date().getFullYear()+" "+(p.title||"");document.title=p.title||"موقعي";if(currentRoute()!=="panel"||mode!=="owner")route(1)}
 /* مشترك مع لوحة التحكم */
 function say(m){var e=$("#ast");if(e)e.textContent=m}
