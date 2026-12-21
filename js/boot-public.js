@@ -1,11 +1,13 @@
 /* الصفحات الرئيسية ومن أنا وتواصل معي تعتمد على index.html فقط.
    بقية الصفحات (المدونة والأعمال ولوحة الإدارة) تحتفظ ببياناتها في data/site.json. */
 (function () {
-  var path = location.pathname.replace(/\/$/, "") || "/";
+  var base = new URL(document.querySelector("base") ? document.querySelector("base").href : "./", location.href).pathname;
+  if (!base.endsWith("/")) base += "/";
+  var path = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length - 1).replace(/\/$/, "") || "/" : location.pathname.replace(/\/$/, "") || "/";
   var standalone = path === "/" || path === "/index.html" || path === "/about" || path === "/contact";
 
   function readIndexProfile() {
-    return fetch("/index.html?v=" + Date.now(), {
+    return fetch(base + "index.html?v=" + Date.now(), {
       credentials: "same-origin",
       cache: "no-store"
     }).then(function (response) {
@@ -20,7 +22,7 @@
   }
 
   if (!standalone) {
-    window.__ready = window.__S.load("/data/site.json?v=" + Date.now()).catch(function (e) {
+    window.__ready = window.__S.load(base + "data/site.json?v=" + Date.now()).catch(function (e) {
       console.error("تعذّر تحميل بيانات الموقع", e);
     });
     return;
