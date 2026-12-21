@@ -168,3 +168,104 @@
   };
 
 
+
+  /* ---------- الملفات المرفوعة ---------- */
+  function pathOf(id) {
+    var f = S.S.files.filter(function (x) { return x.id == id; })[0];
+    if (!f) S.S.works.forEach(function (w) { (w.att || []).forEach(function (a) { if (a.id == id) f = a; }); });
+    return f && /^uploads\//.test(f.url || "") ? f.url : null;
+  }
+
+  S.P.assets = {
+    upload: function (file) {
+      if (file.size > MAX_UPLOAD) return Promise.reject(new Error("الحجم أكبر من 10MB"));
+      return enqueue(async function () {
+        var id = Array.from(crypto.getRandomValues(new Uint8Array(6))).map(function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        var ext = (file.name.split(".").pop() || "bin").replace(/[^A-Za-z0-9]/g, "").slice(0, 8) || "bin";
+        var base = file.name.replace(/\.[^.]*$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+        var path = "uploads/" + id + (base ? "-" + base : "") + "." + ext;
+        var buf = await file.arrayBuffer();
+        await gh("PUT", "/repos/" + cfg.repo + "/contents/" + path, { message: "رفع " + path, content: bufb64(buf), branch: cfg.branch });
+        return { id: id, url: path };
+      });
+    },
+    delete: function (id) {
+      var path = pathOf(id);
+      if (!path) return Promise.resolve({ ok: true });
+      return enqueue(async function () {
+        var info = await gh("GET", "/repos/" + cfg.repo + "/contents/" + path + "?ref=" + encodeURIComponent(cfg.branch));
+        await gh("DELETE", "/repos/" + cfg.repo + "/contents/" + path, { message: "حذف " + path, sha: info.sha, branch: cfg.branch });
+        return { ok: true };
+      });
+    }
+  };
+
+  /* ---------- الدخول ---------- */
+  function guessRepo() {
+    var h = location.hostname, p = location.pathname.split("/").filter(Boolean);
+    if (/\.github\.io$/.test(h)) {
+      var owner = h.split(".")[0];
+      var first = p[0] && !/\.html?$/.test(p[0]) ? p[0] : owner + ".github.io";
+      return owner + "/" + first;
+    }
+    return "";
+  }
+
+  async function verify(repo, token) {
+    cfg = { repo: repo, token: token, branch: "main" };
+    var r = await gh("GET", "/repos/" + repo);
+    if (!r.permissions || !r.permissions.push) throw Object.assign(new Error("noperm"), { status: 403 });
+    cfg.branch = r.default_branch || "main";
+  }
+
+  function saved() {
+    try { return JSON.parse(localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+  }
+  function store(repo, token, remember) {
+    try {
+      localStorage.removeItem(KEY); sessionStorage.removeItem(KEY);
+      (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify({ repo: repo, token: token }));
+    } catch (e) {}
+  }
+  function forget() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {} }
+
+  function loginUI(first) {
+    return new Promise(function (res) {
+      var o = $("#lgn"), r = $("#lgr"), t = $("#lgp"), e = $("#lge"), b = $("#lgb");
+      o.style.display = "flex";
+      r.value = r.value || (first && first.repo) || guessRepo();
+      (r.value ? t : r).focus();
+      t.onkeydown = r.onkeydown = function (ev) { if (ev.key == "Enter") b.click(); };
+      b.onclick = async function () {
+        var repo = r.value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, ""), token = t.value.trim();
+        if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { e.textContent = "اكتب المستودع بالشكل: username/repo"; return; }
+        if (!token) { e.textContent = "الصق رمز الوصول (Token)"; return; }
+        b.disabled = true; e.textContent = "⏳";
+        try {
+          await verify(repo, token);
+          store(repo, token, $("#lgm").checked);
+          o.style.display = "none"; t.value = ""; e.textContent = ""; res();
+        } catch (x) {
+          e.textContent = x.status == 401 ? "الرمز غير صحيح أو منتهي"
+            : x.status == 403 && x.message == "noperm" ? "الرمز ما عنده صلاحية الكتابة (Contents: Read and write) على هذا المستودع"
+            : x.status == 404 ? "المستودع غير موجود، أو الرمز ما يشمله"
+            : "تعذّر الاتصال بـ GitHub";
+        }
+        b.disabled = false;
+      };
+    });
+  }
+
+  window.__ready = (async function () {
+    var sv = saved();
+    var ok = false;
+    if (sv) { try { await verify(sv.repo, sv.token); ok = true; } catch (e) { forget(); } }
+    if (!ok) await loginUI(sv);
+    var r = await readRemote();
+    S.apply(r.data);
+    var ip = $("#myip");
+    if (ip) ip.textContent = "المستودع: " + cfg.repo + " · الفرع: " + cfg.branch;
+    var lo = $("#lgo");
+    if (lo) lo.onclick = function () { forget(); location.reload(); };
+  })();
+})();
