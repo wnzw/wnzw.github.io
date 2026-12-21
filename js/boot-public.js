@@ -1,5 +1,4 @@
-/* الصفحات الرئيسية ومن أنا وتواصل معي تعتمد على index.html فقط.
-   بقية الصفحات (المدونة والأعمال ولوحة الإدارة) تحتفظ ببياناتها في data/site.json. */
+/* تحميل بيانات المدونة والأعمال في جميع الصفحات، والملف الشخصي من index.html. */
 (function () {
   var base = new URL(document.querySelector("base") ? document.querySelector("base").href : "./", location.href).pathname;
   if (!base.endsWith("/")) base += "/";
@@ -11,6 +10,12 @@
       ? currentPath.slice(basePath.length) || "/"
       : currentPath);
   var standalone = path === "/" || path === "/index.html" || path === "/about" || path === "/contact";
+
+  // لا تربط تحميل المقالات والأعمال بنوع الصفحة؛ كل الصفحات تحتاج البيانات نفسها.
+  var dataReady = window.__S.load(base + "data/site.json?v=" + Date.now()).catch(function (e) {
+    console.error("تعذّر تحميل بيانات الموقع من data/site.json", e);
+    return null;
+  });
 
   function readIndexProfile() {
     return fetch(base + "index.html?v=" + Date.now(), {
@@ -28,9 +33,7 @@
   }
 
   if (!standalone) {
-    window.__ready = window.__S.load(base + "data/site.json?v=" + Date.now()).catch(function (e) {
-      console.error("تعذّر تحميل بيانات الموقع", e);
-    });
+    window.__ready = dataReady;
     return;
   }
 
@@ -44,8 +47,8 @@
     window.__S.emit("profile");
   }
 
-  window.__ready = readIndexProfile().then(function (profile) {
-    applyProfile(profile);
+  window.__ready = Promise.all([dataReady, readIndexProfile()]).then(function (results) {
+    applyProfile(results[1]);
 
     // مزامنة تلقائية مع آخر نسخة منشورة من index.html كل دقيقة.
     window.setInterval(function () {
