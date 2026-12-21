@@ -62,19 +62,19 @@
 
   async function readHtml(path) {
     var file = await gh("GET", "/repos/" + cfg.repo + "/contents/" + path + "?ref=" + encodeURIComponent(cfg.branch));
-    var bytes = Uint8Array.from(atob((file.content || "").replace(/\\s/g, "")), function (c) { return c.charCodeAt(0); });
+    var bytes = Uint8Array.from(atob((file.content || "").replace(/\s/g, "")), function (c) { return c.charCodeAt(0); });
     return { file: file, html: new TextDecoder("utf-8").decode(bytes) };
   }
   async function writeHtmlProfile(path, d) {
     var r = await readHtml(path), html = r.html;
-    var json = JSON.stringify(d).replace(/</g, "\\\\u003c");
+    var json = JSON.stringify(d).replace(/</g, "\\u003c");
     var tag = '<script type="application/json" id="site-config">' + json + '</script>';
-    var pattern = /<script\\b[^>]*id="site-config"[^>]*>[\\s\\S]*?<\\/script>/i;
+    var pattern = /<script\b[^>]*id="site-config"[^>]*>[\s\S]*?<\/script>/i;
     if (pattern.test(html)) html = html.replace(pattern, tag);
-    else html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, function (m) { return m + "\\n" + tag; });
+    else html = html.replace(/<title>[\s\S]*?<\/title>/i, function (m) { return m + "\n" + tag; });
     var title = String(d.title || "موقعي").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    html = html.replace(/(<title>)[\\s\\S]*?(<\\/title>)/i, function (_, a, b) { return a + title + b; });
-    html = html.replace(/(<a\\b[^>]*\\bid="st"[^>]*>)[\\s\\S]*?(<\\/a>)/i, function (_, a, b) { return a + title + b; });
+    html = html.replace(/(<title>)[\s\S]*?(<\/title>)/i, function (_, a, b) { return a + title + b; });
+    html = html.replace(/(<a\b[^>]*\bid="st"[^>]*>)[\s\S]*?(<\/a>)/i, function (_, a, b) { return a + title + b; });
     await gh("PUT", "/repos/" + cfg.repo + "/contents/" + path, {
       message: "مزامنة إعدادات الموقع في " + path,
       content: utf8b64(html), sha: r.file.sha, branch: cfg.branch
