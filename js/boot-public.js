@@ -3,7 +3,13 @@
 (function () {
   var base = new URL(document.querySelector("base") ? document.querySelector("base").href : "./", location.href).pathname;
   if (!base.endsWith("/")) base += "/";
-  var path = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length - 1).replace(/\/$/, "") || "/" : location.pathname.replace(/\/$/, "") || "/";
+  var basePath = base.replace(/\/$/, "");
+  var currentPath = location.pathname.replace(/\/$/, "") || "/";
+  var path = currentPath === basePath || (basePath === "" && currentPath === "/")
+    ? "/"
+    : (basePath && currentPath.indexOf(basePath + "/") === 0
+      ? currentPath.slice(basePath.length) || "/"
+      : currentPath);
   var standalone = path === "/" || path === "/index.html" || path === "/about" || path === "/contact";
 
   function readIndexProfile() {

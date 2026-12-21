@@ -105,7 +105,7 @@ function currentRoute(){
  if(legacy==="panel")return "panel";
  if(legacy&&path==="/")return legacy;
  if(path==="/")return "";
- var m=/^\/(post-[\w-]+|work-[\w-]+|about|works|blog|contact|files|panel)$/.exec(path);
+ var m=/^\/(post-[\w-]+|work-[\w-]+|about|works|blog|contact|panel)$/.exec(path);
  return m?m[1]:"";
 }
 function route(keep){
@@ -118,7 +118,7 @@ function route(keep){
  document.querySelectorAll("[data-n]").forEach(function(a){a.classList.toggle("on",a.dataset.n==(m?"blog":mw?"works":h===""?"h":h))});
  if(m){var p=vis().filter(function(x){return x.id===m[1]})[0];if(p)post(p);else{$("#v").className="one";$("#v").textContent=loaded?"هذه الكتابة غير موجودة.":"جاري التحميل..."}}
  else if(mw){var wv=wk.filter(function(x){return x.id===mw[1]})[0];if(wv)work(wv);else{$("#v").className="one";$("#v").textContent=loaded?"هذا العمل غير موجود.":"جاري التحميل..."}}
- else if(h==="files")files();else if(h==="about")about();else if(h==="works")works();else if(h==="contact")contact();else if(h==="blog")blog();else landing();
+ else if(h==="about")about();else if(h==="works")works();else if(h==="contact")contact();else if(h==="blog")blog();else landing();
  if(!keep)scrollTo(0,0);prog()
 }
 function prog(){var m=/^post-/.test(currentRoute()),h=document.documentElement.scrollHeight-innerHeight;$("#pb").style.width=m&&h>0?Math.min(100,scrollY/h*100)+"%":"0"}
