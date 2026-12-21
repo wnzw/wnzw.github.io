@@ -20,7 +20,7 @@
   }
 
   if (!standalone) {
-    window.__ready = window.__S.load("data/site.json?v=" + Date.now()).catch(function (e) {
+    window.__ready = window.__S.load("/data/site.json?v=" + Date.now()).catch(function (e) {
       console.error("تعذّر تحميل بيانات الموقع", e);
     });
     return;
