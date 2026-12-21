@@ -70,7 +70,7 @@
     var json = JSON.stringify(d).replace(/</g, "\\u003c");
     var tag = '<script type="application/json" id="site-config">' + json + '</script>';
     var pattern = /<script\b[^>]*id="site-config"[^>]*>[\s\S]*?<\/script>/i;
-    if (pattern.test(html)) html = html.replace(pattern, tag);
+    if (pattern.test(html)) html = html.replace(pattern, function () { return tag; });
     else html = html.replace(/<title>[\s\S]*?<\/title>/i, function (m) { return m + "\n" + tag; });
     var title = String(d.title || "موقعي").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     html = html.replace(/(<title>)[\s\S]*?(<\/title>)/i, function (_, a, b) { return a + title + b; });
