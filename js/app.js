@@ -20,19 +20,19 @@ function unlock(msg,fn){return new Promise(function(res){var m=$("#pwm"),i=$("#p
 /* عرض النص */
 function safeLink(raw){
  raw=String(raw||"").trim();
- if(!raw||/[\\\\\\u0000-\\u001f]/.test(raw)||raw.startsWith("//")||raw.startsWith("\\\\"))return null;
- if(/^https?:\\/\\//i.test(raw)){try{var u=new URL(raw);return /^(https?):$/.test(u.protocol)?u.href:null}catch(e){return null}}
+ if(!raw||/[\u0000-\u001f\\]/.test(raw)||raw.startsWith("//"))return null;
+ if(/^https?:\/\//i.test(raw)){try{var u=new URL(raw);return (u.protocol==="https:"||u.protocol==="http:")?u.href:null}catch(e){return null}}
  if(/^[a-z][a-z0-9+.-]*:/i.test(raw)||raw.startsWith("/"))return null;
  try{var u2=new URL(raw,location.href);return u2.origin===location.origin?raw:null}catch(e){return null}
 }
 function inl(e,t){
- var re=/\\[([^\\]]+)\\]\\(([^)\\s]+)\\)/g,last=0,m;
+ var re=/\[([^\]]+)\]\(([^)\s]+)\)/g,last=0,m;
  function bold(node,s){s.split("**").forEach(function(x,i){if(x)node.appendChild(i%2?mk("b",0,x):document.createTextNode(x))})}
- while((m=re.exec(t))){bold(e,t.slice(last,m.index));var href=safeLink(m[2]);if(href){var a=mk("a");a.href=href;if(/^https?:\\/\\//i.test(href)){a.target="_blank";a.rel="noopener noreferrer"}bold(a,m[1]);e.appendChild(a)}else bold(e,m[0]);last=re.lastIndex}
+ while((m=re.exec(t))){bold(e,t.slice(last,m.index));var href=safeLink(m[2]);if(href){var a=mk("a");a.href=href;if(/^https?:\/\//i.test(href)){a.target="_blank";a.rel="noopener noreferrer"}bold(a,m[1]);e.appendChild(a)}else bold(e,m[0]);last=re.lastIndex}
  bold(e,t.slice(last));return e
 }
 function md(t,el){el.innerHTML="";var ul=null;t.split(NL).forEach(function(l){var m;if(m=/^(#{1,2}) (.+)/.exec(l)){ul=null;el.appendChild(inl(mk("h"+(m[1].length+1)),m[2]))}else if(m=/^[-•] (.+)/.exec(l)){if(!ul){ul=mk("ul");el.appendChild(ul)}ul.appendChild(inl(mk("li"),m[1]))}else if(m=/^!\[[^\]]*\]\((\S+)\)$/.exec(l)){ul=null;if(okU(m[1])){var im=mk("img","pi");im.src=m[1];im.alt="";el.appendChild(im)}}else if(m=/^> (.+)/.exec(l)){ul=null;el.appendChild(inl(mk("blockquote"),m[1]))}else if(l.trim()){ul=null;el.appendChild(inl(mk("p"),l))}else ul=null})}
-function card(p,big){var a=mk("a","cd"+(big?" big":""));a.href=siteHref("post-"+p.id;if(okU(p.cover)){var im=mk("img");im.src=p.cover;im.alt="";im.loading="lazy";a.appendChild(im)}
+function card(p,big){var a=mk("a","cd"+(big?" big":""));a.href=siteHref("post-"+p.id);if(okU(p.cover)){var im=mk("img");im.src=p.cover;im.alt="";im.loading="lazy";a.appendChild(im)}
  var b=mk("div","bd");if(tg(p).length)b.appendChild(mk("div","ct",tg(p).join(" · ")));b.appendChild(mk("h2",0,(p.pin?"📌 ":"")+(p.draft?"[مسودة] ":"")+(p.locked?"🔒 ":"")+p.title));
  b.appendChild(mk("p",0,p.locked?"محتوى محمي بكلمة سر":(p.body||"").replace(/[#*>]/g,"").slice(0,big?200:120)+((p.body||"").length>(big?200:120)?"…":"")));b.appendChild(mk("div","mut",dt(p.t)+" · "+(p.rt||1)+" د قراءة"));a.appendChild(b);return a}
 function blog(){var v=$("#v");v.className="";v.innerHTML="";v.appendChild(mk("h1","ph","المدونة"));var cs=[];vis().forEach(function(p){tg(p).forEach(function(c){if(cs.indexOf(c)<0)cs.push(c)})});
@@ -42,7 +42,7 @@ function blog(){var v=$("#v");v.className="";v.innerHTML="";v.appendChild(mk("h1
 function pic(){if(okU(PR.photo)){var i=mk("img","pic");i.src=PR.photo;i.alt="";return i}return mk("div","pic",Array.from(PR.title||"؟")[0])}
 function landing(){var v=$("#v");v.className="wide";v.innerHTML="";var h=mk("section","hero"),t=mk("div","ht");if(PR.job)t.appendChild(mk("div","ct",PR.job));t.appendChild(mk("h1","hh",PR.tag||("أهلاً، أنا "+(PR.title||"صاحب الموقع"))));
  var ab=(PR.about||"").replace(/[#*>]/g,"").slice(0,220);if(ab)t.appendChild(mk("p",0,ab+((PR.about||"").length>220?"…":"")));
- var a=mk("a","b","تعرّف علي");a.href=siteHref("about");var c=mk("a","b s","تواصل معي");c.href=siteHref("contact");c.style.marginRight="8px";t.append(a,c);var hw=wk.filter(function(x){return x.id==PR.hbtn})[0];if(hw){var hl=mk("a","b s","🧩 "+hw.title);hl.href=siteHref("work-"+hw.id;hl.style.marginRight="8px";t.appendChild(hl)}h.append(t,pic());v.appendChild(h);
+ var a=mk("a","b","تعرّف علي");a.href=siteHref("about");var c=mk("a","b s","تواصل معي");c.href=siteHref("contact");c.style.marginRight="8px";t.append(a,c);var hw=wk.filter(function(x){return x.id==PR.hbtn})[0];if(hw){var hl=mk("a","b s","🧩 "+hw.title);hl.href=siteHref("work-"+hw.id);hl.style.marginRight="8px";t.appendChild(hl)}h.append(t,pic());v.appendChild(h);
  if(vis().length){var s=mk("section","sec");s.appendChild(mk("h2",0,"آخر الكتابات"));var g=mk("div","gr");vis().slice(0,3).forEach(function(p){g.appendChild(card(p))});s.appendChild(g);var m=mk("p");var l=mk("a",0,"كل الكتابات ←");l.href=siteHref("blog");m.appendChild(l);s.appendChild(m);v.appendChild(s)}}
 function about(){var v=$("#v");v.className="one";v.innerHTML="";v.appendChild(mk("h1","pt","من أنا"));var h=mk("section","hero");h.style.paddingTop="10px";var t=mk("div","ht"),b=mk("div","art");if(PR.about)md(PR.about,b);else b.appendChild(mk("p","mut","لم تُضف نبذة بعد."));
  t.append(mk("p","mut",[PR.job,PR.city&&"📍 "+PR.city].filter(Boolean).join(" · ")),b);h.append(pic(),t);v.appendChild(h);cvx(v)}
@@ -60,8 +60,8 @@ function post(p){var v=$("#v");v.className="one";v.innerHTML="";var a=mk("a","bk
  if(okU(p.cover)){var im=mk("img","cv");im.src=p.cover;im.alt="";v.appendChild(im)}
  var b=mk("div","art");v.appendChild(b);
  if(!p.locked)md(p.body||"",b);else if(un[p.id]!=null)md(un[p.id],b);else{var k=mk("div","lkb");k.appendChild(mk("p",0,"🔒 هذه الكتابة محمية بكلمة سر"));var u=mk("button","b","🔓 أدخل كلمة السر");u.onclick=async function(){var t=await unlock("🔒 كلمة سر «"+p.title+"»",async function(pw){return new TextDecoder().decode(await dec(p.ct,p.salt,p.iv,pw))});if(t!=null){un[p.id]=t;md(t,b)}};k.appendChild(u);b.appendChild(k)}
- var rw=wk.filter(function(x){return x.id==p.rw})[0];if(rw){var bp=mk("p"),bt=mk("a","b","🧩 اطّلع على العمل: "+rw.title);bt.href=siteHref("work-"+rw.id;bp.appendChild(bt);v.appendChild(bp)}}
-function works(){var v=$("#v");v.className="wide";v.innerHTML="";v.appendChild(mk("h1","pt","أعمالي"));if(!wk.length)v.appendChild(mk("p","mut",loaded?"لم تُضف أعمال بعد.":"جاري التحميل..."));var g=mk("div","gr");wk.forEach(function(w){var a=mk("div","cd");if(okU(w.img)){var im=mk("img");im.src=w.img;im.alt="";a.appendChild(im)}var b=mk("div","bd");b.append(mk("h2",0,w.title),mk("p",0,w.desc||""));var dd=mk("a","b s","التفاصيل"+((w.att||[]).length?" ("+w.att.length+" ملف)":""));dd.href=siteHref("work-"+w.id;dd.style.marginLeft="6px";b.appendChild(dd);if(/^https?:\/\//.test(w.url||"")){var l=mk("a","b","فتح المشروع ↗");l.href=w.url;l.target="_blank";l.rel="noopener noreferrer";b.appendChild(l)}a.appendChild(b);g.appendChild(a)});v.appendChild(g)}
+ var rw=wk.filter(function(x){return x.id==p.rw})[0];if(rw){var bp=mk("p"),bt=mk("a","b","🧩 اطّلع على العمل: "+rw.title);bt.href=siteHref("work-"+rw.id);bp.appendChild(bt);v.appendChild(bp)}}
+function works(){var v=$("#v");v.className="wide";v.innerHTML="";v.appendChild(mk("h1","pt","أعمالي"));if(!wk.length)v.appendChild(mk("p","mut",loaded?"لم تُضف أعمال بعد.":"جاري التحميل..."));var g=mk("div","gr");wk.forEach(function(w){var a=mk("div","cd");if(okU(w.img)){var im=mk("img");im.src=w.img;im.alt="";a.appendChild(im)}var b=mk("div","bd");b.append(mk("h2",0,w.title),mk("p",0,w.desc||""));var dd=mk("a","b s","التفاصيل"+((w.att||[]).length?" ("+w.att.length+" ملف)":""));dd.href=siteHref("work-"+w.id);dd.style.marginLeft="6px";b.appendChild(dd);if(/^https?:\/\//.test(w.url||"")){var l=mk("a","b","فتح المشروع ↗");l.href=w.url;l.target="_blank";l.rel="noopener noreferrer";b.appendChild(l)}a.appendChild(b);g.appendChild(a)});v.appendChild(g)}
 function work(w){var v=$("#v");v.className="one";v.innerHTML="";var a=mk("a","bk","→ كل الأعمال");a.href=siteHref("works");v.appendChild(a);v.appendChild(mk("h1","pt",w.title));
  if(okU(w.img)){var im=mk("img","cv");im.src=w.img;im.alt="";v.appendChild(im)}
  var b=mk("div","art");md(w.desc||"",b);v.appendChild(b);
@@ -131,7 +131,8 @@ addEventListener("popstate",function(){route()});addEventListener("hashchange",f
 document.addEventListener("click",function(ev){
  var a=ev.target.closest("a[href]");if(!a||a.target==="_blank"||ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
  var u=new URL(a.href,location.href);if(u.origin!==location.origin||u.hash==="#panel")return;
- if(/^\/(?:post-[\w-]+|work-[\w-]+|about|works|blog|contact|files)?$/.test(u.pathname)){ev.preventDefault();history.pushState({},"",u.pathname);route()}
+ var basePath=SITE_BASE.replace(/\/$/,""),localPath=u.pathname.indexOf(SITE_BASE)===0?u.pathname.slice(basePath.length)||"/":null;
+ if(localPath&&/^\/(?:post-[\w-]+|work-[\w-]+|about|works|blog|contact|files)?$/.test(localPath)){ev.preventDefault();history.pushState({},"",u.pathname);route()}
 });
 $("#rx").onclick=function(){$("#rd").style.display="none"};
 $("#sq").oninput=function(){q=this.value.trim().toLowerCase();if(currentRoute()!=="blog"){history.pushState({},"",siteHref("blog"));route()}else route(1)};
@@ -140,7 +141,7 @@ route();
  try{if(window.claude){assets=await claude.use("assets");db=await claude.use("db")}}catch(e){}
  CFG=(window.__S&&window.__S.CFG)||{};
  mode=db&&assets?"owner":db?"visitor":"local";var ab=$("#admb");if(ab)ab.hidden=mode!="owner";
- if(!db){loaded=1;upd()}ready=1;if(mode=="owner"&&currentRoute()===""){history.replaceState({},"","/panel")}route(1);
+ if(!db){loaded=1;upd()}ready=1;if(mode=="owner"&&currentRoute()===""){history.replaceState({},"",siteHref("panel"))}route(1);
  if(db){try{
   db.doc("site/profile").onSnapshot(function(s){if(s.exists){PR=s.data();ap(PR);var a=$("#f_title");if(a&&document.activeElement!==a){a.value=PR.title||"";["tag","job","city","email","phone","wa","x","instagram","linkedin","github","tiktok","youtube","snapchat","telegram","discord","facebook","threads","about","cv"].forEach(function(k){var el=$("#f_"+k);if(el&&document.activeElement!==el)el.value=PR[k]||""});admr()}}});
   db.collection("posts").onSnapshot(function(s){ps=s.docs.map(function(d){return d.data()}).sort(function(a,b){return b.t-a.t});loaded=1;upd()},function(){loaded=1;upd()});
