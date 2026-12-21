@@ -23,7 +23,7 @@ function safeLink(raw){
  if(!raw||/[\u0000-\u001f\\]/.test(raw)||raw.startsWith("//"))return null;
  if(/^https?:\/\//i.test(raw)){try{var u=new URL(raw);return (u.protocol==="https:"||u.protocol==="http:")?u.href:null}catch(e){return null}}
  if(/^[a-z][a-z0-9+.-]*:/i.test(raw)||raw.startsWith("/"))return null;
- try{var u2=new URL(raw,location.href);return u2.origin===location.origin?raw:null}catch(e){return null}
+ try{var u2=new URL(raw,location.href);return u2.origin===location.origin&&u2.pathname.indexOf(SITE_BASE)===0?raw:null}catch(e){return null}
 }
 function inl(e,t){
  var re=/\[([^\]]+)\]\(([^)\s]+)\)/g,last=0,m;
