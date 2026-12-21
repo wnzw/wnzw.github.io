@@ -97,7 +97,10 @@ async function openFile(r){var bl=r.packed?await packed(r).catch(function(){retu
 
 /* Clean path routing */
 function currentRoute(){
- var path=decodeURIComponent(location.pathname.replace(/\/$/,"")||"/");
+ var raw=decodeURIComponent(location.pathname),base=SITE_BASE.replace(/\/$/,"");
+ if(base&&raw.indexOf(base+"/")===0)raw=raw.slice(base.length);
+ else if(base&&raw===base)raw="/";
+ var path=raw.replace(/\/$/,"")||"/";
  var legacy=location.hash.slice(1);
  if(legacy==="panel")return "panel";
  if(legacy&&path==="/")return legacy;
