@@ -56,7 +56,10 @@
 
   function apply(j) {
     ["profile", "posts", "works", "files", "comments", "inbox"].forEach(function (k) {
-      if (j && j[k] !== undefined) S[k] = j[k];
+      if (j && j[k] !== undefined) {
+        S[k] = j[k];
+        emit(k);
+      }
     });
     if (j && j.config) Object.assign(CFG, j.config);
   }
@@ -64,9 +67,15 @@
   window.__S = {
     S: S, CFG: CFG, P: P, emit: emit, apply: apply,
     load: function (url) {
-      return fetch(url, { credentials: "same-origin" })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(apply);
+      return fetch(url, { credentials: "same-origin", cache: "no-store" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("تعذّر تحميل البيانات: HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (j) {
+          apply(j);
+          return j;
+        });
     }
   };
 })();
