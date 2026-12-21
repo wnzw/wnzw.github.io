@@ -60,6 +60,34 @@
     return { data: data, sha: ent.sha };
   }
 
+  async function readHtml(path) {
+    var file = await gh("GET", "/repos/" + cfg.repo + "/contents/" + path + "?ref=" + encodeURIComponent(cfg.branch));
+    var bytes = Uint8Array.from(atob((file.content || "").replace(/\s/g, "")), function (c) { return c.charCodeAt(0); });
+    return { file: file, html: new TextDecoder("utf-8").decode(bytes) };
+  }
+  async function writeHtmlProfile(path, d) {
+    var r = await readHtml(path), html = r.html;
+    var json = JSON.stringify(d).replace(/</g, "\\u003c");
+    var tag = '<script type="application/json" id="site-config">' + json + '</script>';
+    var pattern = /<script\b[^>]*id="site-config"[^>]*>[\s\S]*?<\/script>/i;
+    if (pattern.test(html)) html = html.replace(pattern, tag);
+    else html = html.replace(/<title>[\s\S]*?<\/title>/i, function (m) { return m + "\n" + tag; });
+    var title = String(d.title || "موقعي").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    html = html.replace(/(<title>)[\s\S]*?(<\/title>)/i, function (_, a, b) { return a + title + b; });
+    html = html.replace(/(<a\b[^>]*\bid="st"[^>]*>)[\s\S]*?(<\/a>)/i, function (_, a, b) { return a + title + b; });
+    await gh("PUT", "/repos/" + cfg.repo + "/contents/" + path, {
+      message: "مزامنة إعدادات الموقع في " + path,
+      content: utf8b64(html), sha: r.file.sha, branch: cfg.branch
+    });
+  }
+  async function writeJsonProfile(d) {
+    var r = await readRemote(), next = Object.assign({}, r.data, { profile: d });
+    var body = { message: "مزامنة الملف الشخصي مع صفحات الموقع", content: utf8b64(JSON.stringify(next, null, 1)), branch: cfg.branch };
+    if (r.sha) body.sha = r.sha;
+    await gh("PUT", "/repos/" + cfg.repo + "/contents/data/site.json", body);
+    S.S.profile = d;
+  }
+
   /** كل الكتابات تمر في طابور واحد، لأن GitHub يرفض commits متزامنة على نفس الفرع */
   function enqueue(task) {
     var p = queue.then(task, task);
@@ -101,38 +129,45 @@
     },
     profile: function (d) {
       return enqueue(async function () {
-        var path = "/repos/" + cfg.repo + "/contents/index.html?ref=" + encodeURIComponent(cfg.branch);
-        var file = await gh("GET", path);
-        var bytes = Uint8Array.from(atob((file.content || "").replace(/\s/g, "")), function (c) { return c.charCodeAt(0); });
-        var html = new TextDecoder("utf-8").decode(bytes);
-        var json = JSON.stringify(d).replace(/</g, "\\u003c");
-        var tag = '<script type="application/json" id="site-config">' + json + '</script>';
-        var pattern = /<script\b[^>]*id="site-config"[^>]*>[\s\S]*?<\/script>/i;
-        if (pattern.test(html)) html = html.replace(pattern, tag);
-        else html = html.replace(/<title>[\s\S]*?<\/title>/i, function (m) { return m + "\n" + tag; });
-        var title = String(d.title || "موقعي").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        html = html.replace(/(<title>)[\s\S]*?(<\/title>)/i, function (_, a, b) { return a + title + b; });
-        html = html.replace(/(<a\b[^>]*\bid="st"[^>]*>)[\s\S]*?(<\/a>)/i, function (_, a, b) { return a + title + b; });
-        await gh("PUT", "/repos/" + cfg.repo + "/contents/index.html", {
-          message: "تحديث إعدادات الموقع",
-          content: utf8b64(html),
-          sha: file.sha,
-          branch: cfg.branch
-        });
+        await writeHtmlProfile("index.html", d);
+        await writeHtmlProfile("404.html", d);
+        await writeJsonProfile(d);
         S.S.profile = d;
         S.emit("profile");
         window.__INDEX_PROFILE = d;
       });
     },
     bulk: function (o) {
-      return commit(function (x) {
-        if (o.profile) x.profile = o.profile;
-        (o.posts || []).forEach(function (p) { x.posts = upsert(x.posts, p); });
-        (o.works || []).forEach(function (w) { x.works = upsert(x.works, w); });
-        return x;
-      }, ["profile", "posts", "works"], "استعادة نسخة احتياطية");
+      return enqueue(async function () {
+        if (o.profile) {
+          await writeHtmlProfile("index.html", o.profile);
+          await writeHtmlProfile("404.html", o.profile);
+        }
+        for (var i = 0; i < 4; i++) {
+          var r = await readRemote(), next = r.data;
+          if (o.profile) next.profile = o.profile;
+          (o.posts || []).forEach(function (p) { next.posts = upsert(next.posts || [], p); });
+          (o.works || []).forEach(function (w) { next.works = upsert(next.works || [], w); });
+          var body = { message: "استعادة نسخة احتياطية", content: utf8b64(JSON.stringify(next, null, 1)), branch: cfg.branch };
+          if (r.sha) body.sha = r.sha;
+          try {
+            await gh("PUT", "/repos/" + cfg.repo + "/contents/data/site.json", body);
+            ["profile", "posts", "works"].forEach(function (k) {
+              S.S[k] = next[k] || (k === "profile" ? {} : []);
+              S.emit(k);
+            });
+            if (o.profile) window.__INDEX_PROFILE = o.profile;
+            return;
+          } catch (e) {
+            if ((e.status === 409 || e.status === 422) && i < 3) continue;
+            throw e;
+          }
+        }
+      });
     }
   };
+
+
 
   /* ---------- الملفات المرفوعة ---------- */
   function pathOf(id) {
